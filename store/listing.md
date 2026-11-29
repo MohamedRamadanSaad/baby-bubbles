@@ -20,7 +20,7 @@
 
 السماء تتغيّر مع الوقت: شروق، وشمس، وغيوم تتجمّع ثم مطر، وغروب، وقمر ونجوم وشهب.
 
-لعبة صيد الطيور: لعبة لاعبَين. حرّك المنظار واضغط «ضرب»، واجمع نقاطًا أكثر من منافسك في الوقت المحدد، ثم تظهر شاشة الفائز مع الألعاب النارية.
+التقط الطيور: لعبة لاعبَين. حرّك دائرة الفقاعة واضغط «فقاعة» لتلتقط الطائر داخل فقاعة تطير به للأعلى، واجمع نقاطًا أكثر من منافسك في الوقت المحدد، ثم تظهر شاشة الفائز مع الألعاب النارية.
 
 مصمَّمة للوالدين:
 • قفل الشاشة: لا يخرج الطفل من اللعبة بالخطأ. للخروج اضغط زر رفع الصوت ثانيتين، ثم حُلّ مسألة جمع بسيطة.
@@ -52,7 +52,7 @@ Eight worlds:
 
 The sky changes as they play: sunrise, sunshine, gathering rain clouds and rain, sunset, the moon, stars and shooting stars.
 
-Bird hunt: a two-player game. Move the crosshair, press fire, and score more points than your opponent before time runs out. The winner gets fireworks.
+Bird catch: a two-player game. Move the bubble ring and tap "Bubble" to catch a bird in a floating bubble. Score more points than your opponent before time runs out. The winner gets fireworks.
 
 Made for parents:
 • Screen lock so little hands can't leave the game. To exit, hold volume up for 2 seconds, then answer a simple sum.
@@ -66,8 +66,9 @@ Fully private: no internet, no ads, no accounts, no data collected.
 
 ## Other answers
 - Category: Game → Educational
-- Contact email: m.ramadansaadksa@gmail.com
-- Privacy policy: https://github.com/MohamedRamadanSaad/baby-bubbles/blob/main/PRIVACY.md
+- Contact email: m.ramadansaad@gmail.com
+- Privacy policy: https://github.com/MohamedRamadanSaad/baby-bubbles/blob/main/PRIVACY.md (also inside the app: Settings → سياسة الخصوصية)
+- Package: com.mramadan.babybubbles.app
 - Ads: No
 - Target age: 5 and under
 - Data safety: no data collected or shared

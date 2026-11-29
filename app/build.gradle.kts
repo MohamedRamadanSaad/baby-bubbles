@@ -11,7 +11,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.mramadan.babybubbles"
+        applicationId = "com.mramadan.babybubbles.app"
         minSdk = 26
         targetSdk = 36
         versionCode = buildNumber

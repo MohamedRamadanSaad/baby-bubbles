@@ -56,7 +56,7 @@ interface HuntEvents {
     fun onTimeUp()
 }
 
-const val HIT_TIME = 0.35f
+const val HIT_TIME = 0.9f
 const val FEATHER_LIFE = 1.1f
 const val TEXT_LIFE = 0.9f
 const val FLASH_LIFE = 0.25f
@@ -142,7 +142,7 @@ class HuntEngine(private val events: HuntEvents) {
 
     fun birdY(b: HuntBird): Float = b.baseY + sin(b.t * 3f + b.phase) * 10f * density
 
-    /** Shoots at the crosshair; catches at most one bird. */
+    /** Blows a bubble at the ring; catches at most one bird inside a bubble. */
     fun fire() {
         if (!running || time - lastShot < 0.25f) return
         lastShot = time
@@ -167,11 +167,12 @@ class HuntEngine(private val events: HuntEvents) {
         score += type.points
         val y = birdY(hit)
         texts += FloatText(hit.x, y, "+${type.points}")
+        // Little sparkle bubbles drift up around the caught bird.
         val colors = listOf(Color.White, Color(0xFFFFD93D), Color(0xFFBFE6FF), Color(0xFFFF9DB0))
-        repeat(12) { i ->
-            val a = (i / 12f) * 2f * PI.toFloat() + rnd.nextFloat() * 0.4f
-            val sp = (80f + rnd.nextFloat() * 140f) * density
-            feathers += Feather(hit.x, y, cos(a) * sp, sin(a) * sp - 60f * density, colors[i % colors.size], rnd.nextFloat() * 6f - 3f)
+        repeat(10) { i ->
+            val a = (i / 10f) * 2f * PI.toFloat() + rnd.nextFloat() * 0.4f
+            val sp = (40f + rnd.nextFloat() * 70f) * density
+            feathers += Feather(hit.x, y, cos(a) * sp, sin(a) * sp - 40f * density, colors[i % colors.size], rnd.nextFloat() * 6f - 3f)
         }
         events.onHit(hit.type)
     }
@@ -208,7 +209,7 @@ class HuntEngine(private val events: HuntEvents) {
             b.hitT > HIT_TIME || b.x < -s * 1.5f || b.x > width + s * 1.5f
         }
 
-        val gravity = 220f * density
+        val gravity = -60f * density
         for (f in feathers) {
             f.life += dt
             f.vx *= 0.97f

@@ -1,6 +1,6 @@
 # سياسة الخصوصية — تطبيق «فقاعات»
 
-آخر تحديث: ٢١ نوفمبر ٢٠٢٦
+آخر تحديث: ٢٩ نوفمبر ٢٠٢٦
 
 «فقاعات» لعبة للأطفال الصغار، يطوّرها محمد رمضان سعد. صمّمنا التطبيق بحيث لا يجمع أي بيانات عن الطفل أو عن الأسرة.
 
@@ -16,17 +16,17 @@
 
 **الاهتزاز:** يُستخدم إذن الاهتزاز لإعطاء إحساس لطيف عند فرقعة الفقاعة، ويمكن إيقافه من الإعدادات.
 
-**الإعدادات:** تُحفظ اختيارات الوالدين (السرعة، اللغة، الصوت…) على الجهاز فقط.
+**الإعدادات:** تُحفظ اختيارات الوالدين (السرعة، اللغة، الصوت…) وأسماء اللاعبين في لعبة التقاط الطيور على الجهاز فقط.
 
 **الأطفال:** التطبيق موجّه للأطفال، ولا يجمع منهم أي معلومات شخصية. كل الإعدادات خلف بوابة للوالدين (مسألة حسابية بسيطة).
 
-**التواصل:** لأي سؤال عن الخصوصية راسلنا على m.ramadansaadksa@gmail.com
+**التواصل:** لأي سؤال عن الخصوصية راسلنا على m.ramadansaad@gmail.com
 
 ---
 
 # Privacy Policy — "Bubbles" (فقاعات)
 
-Last updated: 21 November 2026
+Last updated: 29 November 2026
 
 "Bubbles" is a game for young children, developed by Mohamed Ramadan Saad. It is designed to collect no data about the child or the family.
 
@@ -42,8 +42,8 @@ Last updated: 21 November 2026
 
 **Vibration:** Used for a gentle buzz when a bubble pops; it can be turned off in settings.
 
-**Settings:** Parent choices (speed, language, voice, etc.) are stored on the device only.
+**Settings:** Parent choices (speed, language, voice, etc.) and player names in the bird-catch game are stored on the device only.
 
 **Children:** The app is made for children and collects no personal information from them. All settings are behind a parent gate (a simple sum).
 
-**Contact:** For any privacy question, email m.ramadansaadksa@gmail.com
+**Contact:** For any privacy question, email m.ramadansaad@gmail.com

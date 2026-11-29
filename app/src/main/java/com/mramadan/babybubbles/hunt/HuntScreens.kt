@@ -134,10 +134,10 @@ fun HuntSetupScreen(
                     drawLine(Palette.Ink, Offset(16f * k, 12f * k), Offset(9f * k, 19f * k), 2.6f * k, StrokeCap.Round)
                 }
             }
-            Text("صيد الطيور", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
+            Text("التقط الطيور", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
         }
         Text(
-            "لعبة لاعبَين: يلعب الأول دوره كاملًا، ثم الثاني، ومن يجمع نقاطًا أكثر يفوز. حرّك النيشان بإصبعك، واضغط زر «ضرب».",
+            "لعبة لاعبَين: يلعب الأول دوره كاملًا، ثم الثاني، ومن يجمع نقاطًا أكثر يفوز. حرّك دائرة الفقاعة بإصبعك، واضغط زر «فقاعة» لتلتقط الطائر داخل فقاعة.",
             fontSize = 15.sp, lineHeight = 22.sp, color = Palette.Muted,
         )
         OutlinedTextField(
@@ -266,22 +266,28 @@ private fun HuntPlayScreen(engine: HuntEngine, art: SceneArt, playerName: String
                 val s = type.size * density
                 val y = engine.birdY(b)
                 val q = if (b.hitT >= 0f) (b.hitT / HIT_TIME).coerceIn(0f, 1f) else 0f
-                val grow = 1f + q * 0.5f
                 val flip = if (b.dir < 0f) -1f else 1f
-                val flap = if (b.hitT >= 0f) 1f else 0.8f + 0.2f * abs(sin(b.t * 10f))
-                rotate(q * 40f * flip, pivot = Offset(b.x, y)) {
-                    scale(scaleX = flip * grow, scaleY = flap * grow, pivot = Offset(b.x, y)) {
-                        translate(b.x - s / 2f, y - s / 2f) {
-                            with(painters[b.type]) { draw(Size(s, s), alpha = 1f - q) }
-                        }
+                val flap = 0.8f + 0.2f * abs(sin(b.t * 10f))
+                // A caught bird floats up inside a bubble, happily flapping, then fades away.
+                val by = y - q * 90f * density
+                val fade = if (q > 0.7f) 1f - (q - 0.7f) / 0.3f else 1f
+                scale(scaleX = flip, scaleY = flap, pivot = Offset(b.x, by)) {
+                    translate(b.x - s / 2f, by - s / 2f) {
+                        with(painters[b.type]) { draw(Size(s, s), alpha = fade) }
                     }
+                }
+                if (b.hitT >= 0f) {
+                    val r = s * 0.62f * (0.6f + 0.4f * (q * 4f).coerceAtMost(1f))
+                    drawCircle(Color(0x33BFE6FF), radius = r, center = Offset(b.x, by), alpha = fade)
+                    drawCircle(Color.White, radius = r, center = Offset(b.x, by), alpha = 0.85f * fade, style = Stroke(2.5f * density))
+                    drawCircle(Color.White, radius = r * 0.16f, center = Offset(b.x - r * 0.4f, by - r * 0.45f), alpha = 0.8f * fade)
                 }
             }
 
             for (f in engine.feathers) {
                 val a = (1f - f.life / FEATHER_LIFE).coerceIn(0f, 1f)
                 rotate(f.spin * f.life * 120f, pivot = Offset(f.x, f.y)) {
-                    drawOval(f.color, topLeft = Offset(f.x - 6f * density, f.y - 2.5f * density), size = Size(12f * density, 5f * density), alpha = a)
+                    drawCircle(f.color, radius = 4f * density, center = Offset(f.x, f.y), alpha = a, style = Stroke(1.6f * density))
                 }
             }
 
@@ -347,7 +353,7 @@ private fun HuntPlayScreen(engine: HuntEngine, art: SceneArt, playerName: String
             ) {
                 if (engine.time < 6f) {
                     Text(
-                        "حرّك إصبعك على الشاشة لتحريك النيشان",
+                        "حرّك إصبعك على الشاشة لتحريك دائرة الفقاعة",
                         fontSize = 14.sp, color = Color.White,
                         modifier = Modifier
                             .clip(CircleShape)
@@ -360,13 +366,13 @@ private fun HuntPlayScreen(engine: HuntEngine, art: SceneArt, playerName: String
                         .size(108.dp)
                         .shadow(14.dp, CircleShape)
                         .clip(CircleShape)
-                        .background(Brush.radialGradient(listOf(Color(0xFFFF8A65), Color(0xFFE53935))))
+                        .background(Brush.radialGradient(listOf(Color(0xFF7FD3FF), Color(0xFF2E8BEA))))
                         .pointerInput(Unit) { detectTapGestures(onPress = { onFire() }) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Canvas(Modifier.size(28.dp)) { drawCrosshair(center, density * 0.45f, Color.White) }
-                        Text("ضرب", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                        Text("فقاعة", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
                     }
                 }
             }
@@ -374,16 +380,13 @@ private fun HuntPlayScreen(engine: HuntEngine, art: SceneArt, playerName: String
     }
 }
 
-private fun DrawScope.drawCrosshair(c: Offset, d: Float, color: Color = Color(0xFFFF3B3B)) {
+/** The bubble ring the player moves: wherever it is, the next bubble catches. */
+private fun DrawScope.drawCrosshair(c: Offset, d: Float, color: Color = Color.White) {
     val r = 26f * d
-    drawCircle(Color(0x552B2550), radius = r, center = c, style = Stroke(7f * d))
+    drawCircle(Color(0x332B2550), radius = r, center = c, style = Stroke(7f * d))
+    drawCircle(Color(0x40BFE6FF), radius = r, center = c)
     drawCircle(color, radius = r, center = c, style = Stroke(3.5f * d))
-    drawCircle(color, radius = 3.5f * d, center = c)
-    for (k in 0 until 4) {
-        val a = k * PI.toFloat() / 2f
-        val dir = Offset(cos(a), sin(a))
-        drawLine(color, c + dir * (r * 0.45f), c + dir * (r * 1.4f), strokeWidth = 3.2f * d, cap = StrokeCap.Round)
-    }
+    drawCircle(color, radius = r * 0.2f, center = c + Offset(-r * 0.4f, -r * 0.42f), alpha = 0.85f)
 }
 
 @Composable

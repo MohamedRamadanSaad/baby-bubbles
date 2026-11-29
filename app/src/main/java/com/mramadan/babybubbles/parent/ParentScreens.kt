@@ -437,6 +437,42 @@ internal fun CreditsDialog(onClose: () -> Unit) {
     )
 }
 
+const val PRIVACY_URL = "https://github.com/MohamedRamadanSaad/baby-bubbles/blob/main/PRIVACY.md"
+
+/** The privacy policy, readable offline inside the parent area, with a link to the full page. */
+@Composable
+internal fun PrivacyDialog(onClose: () -> Unit) {
+    val context = LocalContext.current
+    val lines = listOf(
+        "لا يجمع التطبيق أي بيانات عن الطفل أو الأسرة، ولا يحتاج إذن الإنترنت، فلا يخرج منه شيء إلى خارج الهاتف.",
+        "لا توجد حسابات، ولا إعلانات، ولا أدوات تحليل أو تتبّع.",
+        "الميكروفون: يُستخدم فقط عندما يسجّل أحد الوالدين صوته من الإعدادات. التسجيلات تبقى على الهاتف وتُحذف بحذف التطبيق.",
+        "إذن الهاتف: لمعرفة أن الهاتف يرن فقط، ليظهر سؤال الوالدين. لا يقرأ التطبيق الأرقام ولا جهات الاتصال ولا سجل المكالمات.",
+        "الإعدادات وأسماء اللاعبين تُحفظ على الهاتف فقط.",
+        "للتواصل: m.ramadansaad@gmail.com",
+    )
+    AlertDialog(
+        onDismissRequest = onClose,
+        confirmButton = { TextButton(onClick = onClose) { Text("إغلاق") } },
+        dismissButton = {
+            TextButton(onClick = {
+                runCatching {
+                    context.startActivity(
+                        android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(PRIVACY_URL))
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            }) { Text("الصفحة الكاملة") }
+        },
+        title = { Text("سياسة الخصوصية", fontWeight = FontWeight.Bold) },
+        text = {
+            LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(lines) { Text(it, fontSize = 13.sp, lineHeight = 19.sp, color = Palette.Ink) }
+            }
+        },
+    )
+}
+
 /** Why the parent question is on screen. */
 enum class GateReason {
     /** The parent held Volume Up. */
@@ -707,7 +743,7 @@ fun InstructionsDialog(onClose: () -> Unit) = Rtl {
                 PointsList(
                     listOf(
                         "اختر قسمًا ثم اضغط «ابدأ اللعب». كل فقاعة يفرقعها الطفل يخرج منها شيء ويُسمع صوته واسمه.",
-                        "صيد الطيور: لعبة لاعبَين بالمنظار وزر «ضرب»، والفائز تظهر له الألعاب النارية.",
+                        "التقط الطيور: لعبة لاعبَين، تلتقط فيها الطيور داخل فقاعات، والفائز تظهر له الألعاب النارية.",
                         "من الإعدادات: سرعة الفقاعات، وعددها، والإضاءة، ولغة الأسماء، وتسجيل صوت بابا وماما، والأذكار أثناء اللعب.",
                     )
                 )
@@ -738,7 +774,7 @@ fun AppLogo(modifier: Modifier = Modifier) {
 }
 
 
-/** Entry to the two-player bird hunt, below the bubble modes. */
+/** Entry to the two-player bird catch, below the bubble modes. */
 @Composable
 private fun HuntCard(onClick: () -> Unit) {
     val bird = painterResource(R.drawable.bird_parrot)
@@ -755,18 +791,14 @@ private fun HuntCard(onClick: () -> Unit) {
     ) {
         Canvas(Modifier.size(76.dp)) {
             drawPainterCentered(bird, Offset(size.width * 0.52f, size.height * 0.5f), size.width * 0.85f)
-            val c = Offset(size.width * 0.58f, size.height * 0.42f)
-            val r = size.width * 0.2f
-            drawCircle(Color(0xFFFF3B3B), radius = r, center = c, style = Stroke(3.dp.toPx()))
-            drawCircle(Color(0xFFFF3B3B), radius = 3.dp.toPx(), center = c)
-            for (k in 0 until 4) {
-                val a = k * Math.PI.toFloat() / 2f
-                val dir = Offset(kotlin.math.cos(a), kotlin.math.sin(a))
-                drawLine(Color(0xFFFF3B3B), c + dir * (r * 0.5f), c + dir * (r * 1.45f), strokeWidth = 2.5.dp.toPx(), cap = StrokeCap.Round)
-            }
+            val c = Offset(size.width * 0.52f, size.height * 0.5f)
+            val r = size.width * 0.46f
+            drawCircle(Color(0x33BFE6FF), radius = r, center = c)
+            drawCircle(Color(0xFF7FB8E6), radius = r, center = c, style = Stroke(2.5.dp.toPx()))
+            drawCircle(Color.White, radius = r * 0.15f, center = c + Offset(-r * 0.42f, -r * 0.45f))
         }
         Column(Modifier.weight(1f)) {
-            Text("صيد الطيور", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
+            Text("التقط الطيور", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
             Text("لعبة لاعبَين: من يجمع نقاطًا أكثر يفوز", fontSize = 14.sp, color = Palette.Muted)
         }
     }

@@ -3,7 +3,7 @@
 set -u
 OUT=shots
 mkdir -p "$OUT"
-PKG=com.mramadan.babybubbles
+PKG=com.mramadan.babybubbles.app
 
 tap_text() {
   # Taps the centre of the first on-screen element whose text matches $1.

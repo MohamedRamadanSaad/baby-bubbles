@@ -152,6 +152,7 @@ fun SettingsScreen(
 ) = Rtl {
     BackHandler(onBack = onBack)
     var showCredits by remember { mutableStateOf(false) }
+    var showPrivacy by remember { mutableStateOf(false) }
     Column(
         Modifier
             .fillMaxSize()
@@ -303,10 +304,14 @@ fun SettingsScreen(
             )
         }
 
+        TextButton(onClick = { showPrivacy = true }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            Text("سياسة الخصوصية", fontSize = 14.sp, color = Palette.Muted)
+        }
         TextButton(onClick = { showCredits = true }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
             Text("حقوق الأصوات والصور", fontSize = 14.sp, color = Palette.Muted)
         }
     }
+    if (showPrivacy) PrivacyDialog { showPrivacy = false }
     if (showCredits) CreditsDialog { showCredits = false }
 }
 

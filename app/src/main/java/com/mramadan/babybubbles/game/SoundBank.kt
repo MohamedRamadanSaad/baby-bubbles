@@ -25,7 +25,7 @@ class SoundBank(context: Context) {
         Catalog.all.map { it.sound }.filter { it != 0 } +
             listOf(
                 R.raw.snd_crunch, R.raw.snd_blub, R.raw.snd_bubbles, R.raw.snd_sparrow, R.raw.snd_car,
-                R.raw.snd_shot, R.raw.snd_applause, R.raw.snd_fireworks,
+                R.raw.snd_applause, R.raw.snd_fireworks,
             )
         ).distinct().associateWith { pool.load(context, it, 1) }
 

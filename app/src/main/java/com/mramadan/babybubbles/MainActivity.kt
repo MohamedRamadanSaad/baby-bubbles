@@ -559,7 +559,7 @@ class MainActivity : ComponentActivity(), GameEvents {
 
     private val huntEvents = object : com.mramadan.babybubbles.hunt.HuntEvents {
         override fun onShot() {
-            sounds.play(R.raw.snd_shot, 0.6f)
+            sounds.playPop(rate = 1.2f, volume = 0.6f)
             haptic()
         }
 
