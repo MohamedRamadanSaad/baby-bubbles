@@ -3,7 +3,9 @@ package com.mramadan.babybubbles
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
 import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -151,22 +153,76 @@ class MainActivity : ComponentActivity(), GameEvents {
     /** Ringing as the phone reports it, if the parent allowed it; set from the telephony callback. */
     @Volatile private var phoneRinging = false
 
-    private fun updateRinging() {
-        val now = phoneRinging || audioManager?.mode == AudioManager.MODE_RINGTONE
-        if (now == ringing) return
-        ringing = now
-        if (now) {
-            azkar.pause()
-            azkarPausedForCall = true
-            // The question comes up at once: the child cannot answer or leave on their own.
-            if (playing) gate = GateReason.CALL
-        } else {
-            if (azkarPausedForCall) {
-                azkar.resume()
-                azkarPausedForCall = false
-            }
-            if (gate == GateReason.CALL) gate = null
+    private var alarmSounding = false
+
+    private val noticeUsages = setOf(
+        AudioAttributes.USAGE_NOTIFICATION,
+        AudioAttributes.USAGE_NOTIFICATION_EVENT,
+        AudioAttributes.USAGE_NOTIFICATION_COMMUNICATION_REQUEST,
+        AudioAttributes.USAGE_NOTIFICATION_COMMUNICATION_INSTANT,
+        AudioAttributes.USAGE_NOTIFICATION_COMMUNICATION_DELAYED,
+    )
+
+    /** Tells at once when any app starts or stops a sound, so a short notification sound is not missed. */
+    private val playbackCallback = object : AudioManager.AudioPlaybackCallback() {
+        override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>?) {
+            if (playing) updateRinging()
         }
+    }
+    private var playbackRegistered = false
+
+    private fun watchPlayback(on: Boolean) {
+        if (on == playbackRegistered) return
+        runCatching {
+            if (on) audioManager?.registerAudioPlaybackCallback(playbackCallback, handler)
+            else audioManager?.unregisterAudioPlaybackCallback(playbackCallback)
+        }
+        playbackRegistered = on
+    }
+
+    /**
+     * Reads what the phone is sounding right now. This needs no permission: it
+     * only says what kind of sound is playing (a ringtone, an alarm, a
+     * notification), never which app, who is calling or what the message says.
+     */
+    private fun updateRinging() {
+        val usages = runCatching {
+            audioManager?.activePlaybackConfigurations?.map { it.audioAttributes.usage }
+        }.getOrNull().orEmpty()
+
+        // A ringtone covers phone calls and calls from apps such as WhatsApp.
+        val now = phoneRinging ||
+            audioManager?.mode == AudioManager.MODE_RINGTONE ||
+            AudioAttributes.USAGE_NOTIFICATION_RINGTONE in usages
+        if (now != ringing) {
+            ringing = now
+            if (now) {
+                azkar.pause()
+                azkarPausedForCall = true
+                // The question comes up at once: the child cannot answer or leave on their own.
+                if (playing) gate = GateReason.CALL
+            } else {
+                if (azkarPausedForCall) {
+                    azkar.resume()
+                    azkarPausedForCall = false
+                }
+                if (gate == GateReason.CALL) gate = null
+            }
+        }
+
+        // An alarm is hidden by the pinned screen too, and can only be stopped outside the game.
+        val alarmNow = AudioAttributes.USAGE_ALARM in usages
+        if (alarmNow != alarmSounding) {
+            alarmSounding = alarmNow
+            if (alarmNow) {
+                if (playing && gate != GateReason.CALL) gate = GateReason.ALARM
+            } else if (gate == GateReason.ALARM) {
+                gate = null
+            }
+        }
+
+        // A notification sound: the parent may want to open it, which means leaving the game.
+        if (playing && gate == null && usages.any { it in noticeUsages }) gate = GateReason.OUTSIDE
     }
 
     private val telephony by lazy { getSystemService(TelephonyManager::class.java) }
@@ -608,6 +664,8 @@ class MainActivity : ComponentActivity(), GameEvents {
         blockBack.isEnabled = true
         hideSystemBars()
         applyBrightnessCap()
+        alarmSounding = false
+        watchPlayback(true)
         handler.removeCallbacks(callWatch)
         handler.post(callWatch)
         stopAzkarEditing()
@@ -629,6 +687,7 @@ class MainActivity : ComponentActivity(), GameEvents {
         ringing = false
         screen = Screen.Home
         blockBack.isEnabled = false
+        watchPlayback(false)
         handler.removeCallbacks(callWatch)
         resetVolumeHold()
         cancelPendingName()
@@ -691,6 +750,7 @@ class MainActivity : ComponentActivity(), GameEvents {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        watchPlayback(false)
         stopListeningForCalls()
         sounds.release()
         speaker.release()

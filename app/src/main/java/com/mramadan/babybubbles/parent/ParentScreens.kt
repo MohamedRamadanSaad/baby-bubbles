@@ -481,6 +481,9 @@ enum class GateReason {
     /** The phone is ringing: the child cannot reach the call until the parent answers. */
     CALL,
 
+    /** An alarm is sounding: it can only be turned off after leaving the game. */
+    ALARM,
+
     /** Something outside the game took the screen (a notification, another app, the screen turning off). */
     OUTSIDE,
 }
@@ -511,7 +514,9 @@ fun ParentGate(reason: GateReason, onSuccess: () -> Unit, onDismiss: () -> Unit)
     var question by remember { mutableStateOf(newQuestion()) }
     var locked by remember { mutableStateOf(false) }
     val remaining = remember { Animatable(1f) }
-    val timed = reason != GateReason.CALL
+    // A call or an alarm keeps the question up for as long as it sounds.
+    val urgent = reason == GateReason.CALL || reason == GateReason.ALARM
+    val timed = !urgent
 
     if (timed) {
         LaunchedEffect(Unit) {
@@ -528,7 +533,7 @@ fun ParentGate(reason: GateReason, onSuccess: () -> Unit, onDismiss: () -> Unit)
     }
     val pulse by rememberInfiniteTransition(label = "ring").animateFloat(
         initialValue = 1f,
-        targetValue = if (reason == GateReason.CALL) 1.12f else 1f,
+        targetValue = if (urgent) 1.12f else 1f,
         animationSpec = infiniteRepeatable(tween(500), RepeatMode.Reverse),
         label = "pulse",
     )
@@ -552,7 +557,7 @@ fun ParentGate(reason: GateReason, onSuccess: () -> Unit, onDismiss: () -> Unit)
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            if (reason == GateReason.CALL) {
+            if (urgent) {
                 Box(
                     Modifier
                         .size(64.dp)
@@ -563,9 +568,13 @@ fun ParentGate(reason: GateReason, onSuccess: () -> Unit, onDismiss: () -> Unit)
                 ) {
                     Canvas(Modifier.size(32.dp)) { iconPath(PHONE_ICON, Color(0xFF2E9E4F), strokeWidth = null) }
                 }
-                Text("مكالمة واردة", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink)
                 Text(
-                    "أجب عن السؤال لتخرج من اللعبة وترد على المكالمة.",
+                    if (reason == GateReason.ALARM) "المنبّه يرن" else "مكالمة واردة",
+                    fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Palette.Ink,
+                )
+                Text(
+                    if (reason == GateReason.ALARM) "أجب عن السؤال لتخرج من اللعبة وتوقف المنبّه."
+                    else "أجب عن السؤال لتخرج من اللعبة وترد على المكالمة.",
                     fontSize = 15.sp, lineHeight = 22.sp, color = Palette.Muted, textAlign = TextAlign.Center,
                 )
             } else {
@@ -663,7 +672,7 @@ fun ParentGate(reason: GateReason, onSuccess: () -> Unit, onDismiss: () -> Unit)
 private val ParentPoints = listOf(
     "للخروج من اللعبة: اضغط زر رفع الصوت ثانيتين، ثم أجب عن سؤال الجمع.",
     "عند ورود مكالمة يظهر السؤال فورًا، ولا يستطيع الطفل الرد أو الخروج قبل الإجابة. بعد الإجابة تظهر لك شاشة المكالمة باسم المتصل كالمعتاد.",
-    "أي شيء يحدث خارج اللعبة، مثل إشعار أو إطفاء الشاشة، يُظهر السؤال أيضًا.",
+    "أي شيء يحدث خارج اللعبة، مثل منبّه يرن أو إشعار يصل أو إطفاء الشاشة، يُظهر السؤال أيضًا. لفتح الإشعار أو إيقاف المنبّه تجيب عن السؤال وتخرج من اللعبة أولًا.",
     "تنخفض إضاءة الشاشة أثناء اللعب إلى الحد المضبوط في الإعدادات (النصف تلقائيًا) إذا كانت أعلى منه، وتعود كما كانت بعد الخروج.",
     "لا توجد إعلانات، ولا اتصال بالإنترنت، ولا نجمع أي بيانات.",
 )
@@ -700,7 +709,7 @@ fun IntroDialog(onClose: (hideNextTime: Boolean) -> Unit) = Rtl {
             ) {
                 PointsList(ParentPoints.take(3))
                 Text(
-                    "سنطلب إذن «الهاتف» مرة واحدة، فقط لنعرف أن الهاتف يرن فنُظهر سؤال الأب. لا نقرأ رقم المتصل ولا جهات الاتصال.",
+                    "سنطلب إذن «الهاتف» مرة واحدة، فقط لنعرف أن الهاتف يرن فنُظهر لك تنبيه المكالمة فوق اللعبة. الطفل لا يستطيع الرد: تجيب أنت عن السؤال وتخرج من اللعبة، ثم تظهر شاشة المكالمة باسم المتصل كالمعتاد. التطبيق لا يُجري أي اتصال، ولا يقرأ رقم المتصل ولا جهات الاتصال. أندرويد يعرض هذا الطلب بصيغة «إجراء المكالمات وإدارتها»، وهذه صيغته الثابتة لهذا الإذن.",
                     fontSize = 14.sp, lineHeight = 21.sp, color = Palette.Muted,
                 )
                 Row(
