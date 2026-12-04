@@ -37,8 +37,13 @@ seed dad animals_0 animals_1 animals_2 animals_3 animals_4 animals_6 animals_7 c
 seed mom animals_0 animals_1 animals_5
 
 adb shell am force-stop $PKG
-adb shell am start -W -n $PKG/.MainActivity >/dev/null
-sleep 4
+adb logcat -c || true
+adb shell am start -W -n $PKG/.MainActivity > "$OUT/start.txt" 2>&1
+sleep 6
+shot s0_after_launch
+adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" > "$OUT/resumed.txt" 2>&1
+adb logcat -d -b crash > "$OUT/crash.txt" 2>&1
+adb logcat -d | grep -iE "babybubbles|AndroidRuntime|FATAL" | tail -200 > "$OUT/log.txt" 2>&1
 tap_text "لا تُظهر هذا التنبيه مرة أخرى"
 tap_text "فهمت"
 sleep 1
@@ -69,4 +74,5 @@ adb shell input keyevent KEYCODE_BACK; sleep 1
 tap_text "صوت ماما"; sleep 1
 tap_text "الحيوانات"; sleep 2
 shot s7_record_animals_mom
+adb logcat -d -b crash > "$OUT/crash_end.txt" 2>&1
 ls -la "$OUT"

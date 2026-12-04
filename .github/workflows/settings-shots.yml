@@ -52,6 +52,7 @@ jobs:
           mkdir -p /tmp/s && cp shots/* /tmp/s/
           git checkout --orphan settings-shots-new
           git rm -rf . >/dev/null
+          git clean -fdxq
           cp /tmp/s/* .
           git add .
           git commit -m "Settings screenshots from run ${{ github.run_number }}"
