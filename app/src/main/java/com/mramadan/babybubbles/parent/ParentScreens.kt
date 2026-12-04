@@ -74,6 +74,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
@@ -205,7 +207,8 @@ fun HomeScreen(
                     .size(48.dp)
                     .clip(CircleShape)
                     .background(Color.White)
-                    .selectable(selected = false, role = Role.Button, onClick = onSettings),
+                    .selectable(selected = false, role = Role.Button, onClick = onSettings)
+                    .semantics { contentDescription = "الإعدادات" },
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(Modifier.size(26.dp)) { gearIcon(Palette.Purple) }
