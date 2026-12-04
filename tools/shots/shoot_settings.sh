@@ -51,14 +51,14 @@ sleep 1
 tap_text "الإعدادات"; sleep 1.5
 dump s_top
 shot s1_settings_top
-for i in 1 2 3 4 5; do
+for i in 1 2; do
   adb shell input swipe 540 1700 540 1250 400; sleep 1
   shot "s2_settings_scroll$i"
 done
 # Choose Dad's voice so the fallback order is explained on screen.
 tap_text "بابا"; sleep 1
 shot s3_dad_selected
-adb shell input swipe 540 1500 540 1300 300; sleep 1
+adb shell input swipe 540 1700 540 1450 300; sleep 1
 shot s3_dad_selected_b
 dump s_dad
 
