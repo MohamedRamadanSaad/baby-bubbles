@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.mramadan.babybubbles.app/com.mramadan.babybubbles.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.mramadan.babybubbles.app/com.mramadan.babybubbles.MainActivity
+TotalTime: 5891
+WaitTime: 5974
+Complete
