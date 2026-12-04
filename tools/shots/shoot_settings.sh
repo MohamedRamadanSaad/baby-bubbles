@@ -38,7 +38,7 @@ seed mom animals_0 animals_1 animals_5
 
 adb shell am force-stop $PKG
 adb logcat -c || true
-adb shell am start -W -n $PKG/.MainActivity > "$OUT/start.txt" 2>&1
+adb shell am start -W -n $PKG/com.mramadan.babybubbles.MainActivity > "$OUT/start.txt" 2>&1
 sleep 6
 shot s0_after_launch
 adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" > "$OUT/resumed.txt" 2>&1

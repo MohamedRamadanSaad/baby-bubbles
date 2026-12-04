@@ -20,7 +20,7 @@ launch() {
   adb shell am task lock stop >/dev/null 2>&1 || true
   adb shell input keyevent KEYCODE_HOME
   adb shell am force-stop $PKG
-  adb shell am start -W -n $PKG/.MainActivity >/dev/null
+  adb shell am start -W -n $PKG/com.mramadan.babybubbles.MainActivity >/dev/null
   sleep 4
 }
 
@@ -64,7 +64,7 @@ play_mode "الغابة" 06_jungle
 
 launch
 adb shell input swipe 540 1800 540 600 400; sleep 1
-tap_text "صيد الطيور"; sleep 2
+tap_text "التقط الطيور"; sleep 2
 shot 07_hunt_setup
 tap_text "ابدأ المباراة"; sleep 2
 dismiss_pin
